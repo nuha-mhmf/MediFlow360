@@ -88,7 +88,7 @@ export default function AdminDashboard() {
   const handleToggleDoctorAvailability = async (dept) => {
     try {
       await api.patch(`/departments/${dept._id}`, {
-        isDoctorAvailable: dept.isDoctorAvailable === false ? true : false,
+        isDoctorAvailable: dept.isDoctorAvailable === false,
       });
       await fetchAnalytics();
     } catch (err) {
@@ -221,29 +221,36 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50/60 pb-16">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        {/* Executive Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">
-              Hospital Operations & Flow Analytics
-            </h1>
-            <p className="text-sm text-slate-500">
-              Real-time bottleneck monitoring across all hospital departments
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Hospital Command & Flow Analytics
+              </h1>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 uppercase tracking-wider font-mono">
+                Executive Portal
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
+              Real-time patient throughput, department congestion telemetry, and capacity scaling
             </p>
           </div>
 
-          <div className="inline-flex rounded-xl bg-white border border-slate-200 p-1 shadow-sm">
+          <div className="inline-flex rounded-2xl bg-white border border-slate-200/90 p-1 shadow-card">
             {RANGE_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
+                type="button"
                 onClick={() => setRange(opt.value)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                   range === opt.value
-                    ? 'bg-sky-600 text-white'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-gradient-to-r from-sky-600 to-cyan-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/60'
                 }`}
               >
                 {opt.label}
@@ -253,115 +260,151 @@ export default function AdminDashboard() {
         </div>
 
         {error && (
-          <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
+          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-sm font-semibold text-rose-700">
             {error}
           </div>
         )}
 
         {loading && !data ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500">
-            Loading hospital analytics...
+          <div className="bg-white rounded-3xl border border-slate-200/80 p-16 text-center text-slate-500 shadow-xs">
+            <div className="w-8 h-8 border-3 border-sky-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <span className="text-sm font-semibold">Aggregating hospital operations metrics...</span>
           </div>
         ) : (
           <>
             {/* KPI Summary Cards */}
             <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-card hover:shadow-md transition-shadow">
+                <div className="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
                   <span>Total Patients</span>
-                  <Users className="w-4 h-4 text-sky-600" />
+                  <span className="p-2 rounded-xl bg-sky-50 text-sky-600">
+                    <Users className="w-4 h-4 stroke-[2.2]" />
+                  </span>
                 </div>
-                <p className="text-3xl font-extrabold text-slate-900 mt-2">
+                <p className="text-3xl font-black font-mono text-slate-900 mt-3">
                   {overview.totalPatients ?? 0}
                 </p>
+                <div className="text-[11px] text-slate-400 mt-1 font-medium">Logged admissions</div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-card hover:shadow-md transition-shadow">
+                <div className="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
                   <span>Waiting Now</span>
-                  <Hourglass className="w-4 h-4 text-amber-600" />
+                  <span className="p-2 rounded-xl bg-amber-50 text-amber-600">
+                    <Hourglass className="w-4 h-4 stroke-[2.2]" />
+                  </span>
                 </div>
-                <p className="text-3xl font-extrabold text-amber-600 mt-2">
+                <p className="text-3xl font-black font-mono text-amber-600 mt-3">
                   {overview.waitingNow ?? 0}
                 </p>
+                <div className="text-[11px] text-slate-400 mt-1 font-medium">Active queue depth</div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-card hover:shadow-md transition-shadow">
+                <div className="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
                   <span>In Consultation</span>
-                  <Activity className="w-4 h-4 text-indigo-600" />
+                  <span className="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+                    <Activity className="w-4 h-4 stroke-[2.2]" />
+                  </span>
                 </div>
-                <p className="text-3xl font-extrabold text-indigo-600 mt-2">
+                <p className="text-3xl font-black font-mono text-indigo-600 mt-3">
                   {overview.inConsultationNow ?? 0}
                 </p>
+                <div className="text-[11px] text-slate-400 mt-1 font-medium">At physician desks</div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-card hover:shadow-md transition-shadow">
+                <div className="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
                   <span>Avg Waiting Time</span>
-                  <Clock className="w-4 h-4 text-emerald-600" />
+                  <span className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+                    <Clock className="w-4 h-4 stroke-[2.2]" />
+                  </span>
                 </div>
-                <p className="text-3xl font-extrabold text-emerald-700 mt-2">
+                <p className="text-3xl font-black font-mono text-emerald-700 mt-3">
                   {overview.avgWaitTimeMinutes ?? 0}{' '}
-                  <span className="text-sm font-medium text-slate-500">min</span>
+                  <span className="text-sm font-semibold text-slate-400 font-sans">min</span>
                 </p>
+                <div className="text-[11px] text-slate-400 mt-1 font-medium">From token to call</div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-                  <span>Peak Hour</span>
-                  <Flame className="w-4 h-4 text-rose-600" />
+              <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-card hover:shadow-md transition-shadow">
+                <div className="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
+                  <span>Peak Congestion</span>
+                  <span className="p-2 rounded-xl bg-rose-50 text-rose-600">
+                    <Flame className="w-4 h-4 stroke-[2.2]" />
+                  </span>
                 </div>
-                <p className="text-3xl font-extrabold text-slate-900 mt-2">
+                <p className="text-3xl font-black font-mono text-slate-900 mt-3">
                   {overview.peakHour || 'N/A'}
                 </p>
+                <div className="text-[11px] text-slate-400 mt-1 font-medium">Highest volume hour</div>
               </div>
             </section>
 
             {/* Charts Grid */}
             <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <div className="flex items-center gap-2 mb-4">
-                  <BarChart3 className="w-4 h-4 text-sky-600" />
-                  <h2 className="font-semibold text-slate-900">
-                    Department-wise Patient Count
-                  </h2>
+              <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-card">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2">
+                    <span className="p-1.5 rounded-lg bg-sky-100 text-sky-700">
+                      <BarChart3 className="w-4 h-4 stroke-[2.4]" />
+                    </span>
+                    <h2 className="font-bold text-slate-900 tracking-tight">
+                      Department-wise Patient Volume
+                    </h2>
+                  </div>
+                  <span className="text-xs font-semibold text-slate-400">Total vs Waiting</span>
                 </div>
                 <div className="h-72">
                   <Bar data={deptVolumeChart} options={commonBarOptions} />
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <div className="flex items-center gap-2 mb-4">
-                  <Clock className="w-4 h-4 text-indigo-600" />
-                  <h2 className="font-semibold text-slate-900">
-                    Average Waiting Time by Department
-                  </h2>
+              <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-card">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2">
+                    <span className="p-1.5 rounded-lg bg-indigo-100 text-indigo-700">
+                      <Clock className="w-4 h-4 stroke-[2.4]" />
+                    </span>
+                    <h2 className="font-bold text-slate-900 tracking-tight">
+                      Average Waiting Time by Department
+                    </h2>
+                  </div>
+                  <span className="text-xs font-semibold text-slate-400">Minutes per unit</span>
                 </div>
                 <div className="h-72">
                   <Bar data={avgWaitChart} options={commonBarOptions} />
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <div className="flex items-center gap-2 mb-4">
-                  <Flame className="w-4 h-4 text-rose-600" />
-                  <h2 className="font-semibold text-slate-900">
-                    Peak-Hour Patient Traffic
-                  </h2>
+              <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-card">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2">
+                    <span className="p-1.5 rounded-lg bg-rose-100 text-rose-700">
+                      <Flame className="w-4 h-4 stroke-[2.4]" />
+                    </span>
+                    <h2 className="font-bold text-slate-900 tracking-tight">
+                      Hourly Patient Flow Trend
+                    </h2>
+                  </div>
+                  <span className="text-xs font-semibold text-slate-400">Intra-day arrivals</span>
                 </div>
                 <div className="h-72">
                   <Line data={peakHourChart} options={commonBarOptions} />
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <div className="flex items-center gap-2 mb-4">
-                  <Activity className="w-4 h-4 text-emerald-600" />
-                  <h2 className="font-semibold text-slate-900">
-                    Patient Flow Status Breakdown
-                  </h2>
+              <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-card">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2">
+                    <span className="p-1.5 rounded-lg bg-emerald-100 text-emerald-700">
+                      <Activity className="w-4 h-4 stroke-[2.4]" />
+                    </span>
+                    <h2 className="font-bold text-slate-900 tracking-tight">
+                      Patient Consultation Lifecycle Distribution
+                    </h2>
+                  </div>
+                  <span className="text-xs font-semibold text-slate-400">Status ratio</span>
                 </div>
                 <div className="h-72 flex items-center justify-center">
                   <Doughnut

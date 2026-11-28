@@ -121,7 +121,7 @@ export default function PatientDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50/60 pb-12">
       <Navbar
         rightSlot={
           <NotificationBell
@@ -134,15 +134,35 @@ export default function PatientDashboard() {
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        {/* Patient Status Overview Hero Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+              Outpatient Queue & Triage Desk
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              Live wait-time predictions, real-time desk calls, and department routing
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shadow-2xs">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              Dynamic ETA Engine Active
+            </span>
+          </div>
+        </div>
+
         {error && (
-          <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
-            {error}
+          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200/90 text-sm font-semibold text-rose-700 flex items-center gap-2">
+            <span>⚠️</span>
+            <span>{error}</span>
           </div>
         )}
 
         {loading ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500">
-            Loading your queue status...
+          <div className="bg-white rounded-3xl border border-slate-200/80 p-16 text-center text-slate-500 shadow-xs">
+            <div className="w-8 h-8 border-3 border-sky-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <span className="text-sm font-semibold">Synchronizing with hospital queue service...</span>
           </div>
         ) : (
           <>
@@ -154,13 +174,13 @@ export default function PatientDashboard() {
                 cancelling={cancelling}
               />
             ) : (
-              <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+              <section className="bg-white rounded-3xl border border-slate-200/90 shadow-card p-6 sm:p-8">
                 <div className="mb-6">
-                  <h2 className="text-xl font-bold text-slate-900">
+                  <h2 className="text-xl font-bold text-slate-900 tracking-tight">
                     Select a Hospital Department
                   </h2>
-                  <p className="text-sm text-slate-500 mt-1">
-                    Choose a department below to receive a real-time digital queue token and estimated wait time.
+                  <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                    Select your consultation unit below. The system automatically issues a position-verified digital queue token with estimated waiting times.
                   </p>
                 </div>
 
@@ -173,39 +193,39 @@ export default function PatientDashboard() {
                           key={dept._id}
                           type="button"
                           onClick={() => setSelectedDeptId(dept._id)}
-                          className={`text-left p-4 rounded-xl border transition-all ${
+                          className={`text-left p-5 rounded-2xl border transition-all text-slate-900 relative ${
                             isSelected
-                              ? 'border-sky-600 bg-sky-50/70 ring-2 ring-sky-200'
-                              : 'border-slate-200 hover:border-sky-300 hover:bg-slate-50'
+                              ? 'border-sky-600 bg-sky-50/60 ring-2 ring-sky-300 shadow-md shadow-sky-500/10'
+                              : 'border-slate-200/90 hover:border-sky-300 hover:bg-slate-50/80 shadow-2xs'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                              <span className="p-2 rounded-lg bg-sky-100 text-sky-700">
-                                <Building2 className="w-4 h-4" />
+                            <div className="flex items-center gap-2.5">
+                              <span className="p-2.5 rounded-xl bg-gradient-to-tr from-sky-100 to-cyan-50 text-sky-700 border border-sky-200/60 shadow-2xs">
+                                <Building2 className="w-4 h-4 stroke-[2.2]" />
                               </span>
                               <div>
-                                <h3 className="font-semibold text-slate-900 text-sm">
+                                <h3 className="font-bold text-slate-900 text-sm tracking-tight">
                                   {dept.name}
                                 </h3>
-                                <span className="text-xs font-mono text-slate-400">
-                                  Code: {dept.code}
+                                <span className="text-[11px] font-mono text-slate-400 font-semibold">
+                                  {dept.code}
                                 </span>
                               </div>
                             </div>
                           </div>
 
-                          <p className="text-xs text-slate-500 mt-2.5 line-clamp-2">
+                          <p className="text-xs text-slate-500 mt-3 line-clamp-2 leading-relaxed">
                             {dept.description}
                           </p>
 
-                          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                            <span className="inline-flex items-center gap-1 text-slate-600 font-medium">
+                          <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <span className="inline-flex items-center gap-1.5 text-slate-700 font-bold">
                               <Users className="w-3.5 h-3.5 text-slate-400" />
-                              {dept.waitingCount} waiting
+                              {dept.waitingCount} in line
                             </span>
                             <span
-                              className={`inline-flex items-center gap-1 font-semibold ${
+                              className={`inline-flex items-center gap-1 font-bold ${
                                 dept.isDoctorAvailable === false
                                   ? 'text-rose-600'
                                   : 'text-sky-700'
@@ -217,19 +237,19 @@ export default function PatientDashboard() {
                                 : `~${dept.estimatedWaitMinutes ?? 0} min`}
                             </span>
                           </div>
-                          <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
+                          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
                             <span className="flex items-center gap-1">
-                              <MapPin className="w-3 h-3" />
+                              <MapPin className="w-3 h-3 text-slate-400" />
                               {dept.location}
                             </span>
                             {dept.congestion && (
                               <span
-                                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                                className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
                                   dept.congestion.level === 'HIGH' || dept.congestion.level === 'CRITICAL'
-                                    ? 'bg-rose-100 text-rose-700'
+                                    ? 'bg-rose-100 text-rose-800 border border-rose-200'
                                     : dept.congestion.level === 'MODERATE'
-                                    ? 'bg-amber-100 text-amber-700'
-                                    : 'bg-emerald-100 text-emerald-700'
+                                    ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                                    : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                                 }`}
                               >
                                 {dept.congestion.label}
@@ -241,15 +261,15 @@ export default function PatientDashboard() {
                     })}
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end bg-slate-50/80 p-4 rounded-2xl border border-slate-200/80">
                     <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-slate-700 mb-1">
-                        Visit Type
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        Consultation Visit Category
                       </label>
                       <select
                         value={visitType}
                         onChange={(e) => setVisitType(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 shadow-2xs"
                       >
                         <option value="Walk-in">Walk-in Consultation</option>
                         <option value="Scheduled">Scheduled Appointment</option>
@@ -260,10 +280,10 @@ export default function PatientDashboard() {
                     <button
                       type="submit"
                       disabled={!selectedDeptId || issuing}
-                      className="w-full py-2.5 px-5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
+                      className="w-full py-2.5 px-5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-700 hover:to-cyan-700 disabled:opacity-50 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-md shadow-sky-600/20 active:scale-[0.99]"
                     >
                       <PlusCircle className="w-4 h-4" />
-                      {issuing ? 'Generating Token...' : 'Get Digital Queue Token'}
+                      {issuing ? 'Generating Token...' : 'Issue Digital Token'}
                     </button>
                   </div>
                 </form>
@@ -271,44 +291,47 @@ export default function PatientDashboard() {
             )}
 
             {/* Recent Visit History */}
-            <section className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
-                <History className="w-4 h-4 text-slate-500" />
-                <h3 className="font-semibold text-slate-900">Recent Visits & Tokens</h3>
+            <section className="bg-white rounded-3xl border border-slate-200/90 shadow-card overflow-hidden">
+              <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <History className="w-4 h-4 text-sky-600" />
+                  <h3 className="font-bold text-slate-900 tracking-tight">Recent Outpatient History</h3>
+                </div>
+                <span className="text-xs font-semibold text-slate-400">Past Consultations</span>
               </div>
 
               {history.length === 0 ? (
-                <div className="p-8 text-center text-sm text-slate-500">
-                  No past queue tokens found yet.
+                <div className="p-10 text-center text-xs font-medium text-slate-400">
+                  No prior consultations recorded for this profile.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left">
-                    <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                    <thead className="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 font-bold border-b border-slate-100">
                       <tr>
-                        <th className="px-6 py-3">Token</th>
-                        <th className="px-6 py-3">Department</th>
-                        <th className="px-6 py-3">Date & Time</th>
-                        <th className="px-6 py-3">Triage</th>
-                        <th className="px-6 py-3">Status</th>
+                        <th className="px-6 py-3.5">Token ID</th>
+                        <th className="px-6 py-3.5">Department</th>
+                        <th className="px-6 py-3.5">Date & Time</th>
+                        <th className="px-6 py-3.5">Triage Level</th>
+                        <th className="px-6 py-3.5">Status</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {history.map((item) => (
-                        <tr key={item._id} className="hover:bg-slate-50/70">
-                          <td className="px-6 py-3.5 font-semibold text-slate-900">
+                        <tr key={item._id} className="hover:bg-slate-50/60 transition-colors">
+                          <td className="px-6 py-4 font-mono font-bold text-slate-900">
                             {item.tokenNumber}
                           </td>
-                          <td className="px-6 py-3.5 text-slate-700">
+                          <td className="px-6 py-4 text-slate-700 font-semibold">
                             {item.departmentId?.name || '--'}
                           </td>
-                          <td className="px-6 py-3.5 text-slate-500">
+                          <td className="px-6 py-4 text-slate-500 text-xs font-medium">
                             {formatDate(item.issuedAt)} · {formatTime(item.issuedAt)}
                           </td>
-                          <td className="px-6 py-3.5">
+                          <td className="px-6 py-4">
                             <TriageBadge level={item.triageLevel} />
                           </td>
-                          <td className="px-6 py-3.5">
+                          <td className="px-6 py-4">
                             <StatusBadge status={item.status} />
                           </td>
                         </tr>
